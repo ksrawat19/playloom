@@ -13,30 +13,24 @@
   </style>
 </head>
 <body>
-  <h1>VidVibe Video Player</h1>
+  <h1>PlayLoom</h1>
   <div id="player-container"></div>
   <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
   <script src="https://unpkg.com/videojs-contrib-hls@5.15.0/dist/videojs-contrib-hls.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
     const videoUrl = params.get('url');
     const token = params.get('token');
     const SECRET_KEY = 'mysecret123'; // Match bot and proxy
 
-    // Optional password prompt
-    const password = prompt('Enter player password (if any):');
-    if (password && password !== 'yourpassword123') { // Set password in Vercel or here
-      document.getElementById('player-container').innerHTML = '<p class="error">Invalid password.</p>';
-      return;
-    }
-
     if (!videoUrl || !token) {
       document.getElementById('player-container').innerHTML = '<p class="error">Invalid video link or token.</p>';
       return;
     }
 
-    // Standardize token validation (match bot/proxy)
-    const expectedToken = new TextEncoder().encode(videoUrl + SECRET_KEY).reduce((a, b) => a + b).toString(16);
+    // Validate token with CryptoJS MD5
+    const expectedToken = CryptoJS.MD5(videoUrl + SECRET_KEY).toString();
     if (token !== expectedToken) {
       document.getElementById('player-container').innerHTML = '<p class="error">Unauthorized access.</p>';
       return;
@@ -44,7 +38,7 @@
 
     // Create Video.js player
     const playerDiv = document.createElement('video');
-    playerDiv.id = 'vid-vibe-player';
+    playerDiv.id = 'playloom-player';
     playerDiv.className = 'video-js';
     playerDiv.setAttribute('controls', '');
     playerDiv.setAttribute('preload', 'auto');
@@ -52,7 +46,7 @@
     playerDiv.innerHTML = `<source src="${videoUrl}" type="${videoUrl.endsWith('.m3u8') ? 'application/x-mpegURL' : 'video/mp4'}">`;
     document.getElementById('player-container').appendChild(playerDiv);
 
-    const player = videojs('vid-vibe-player', {
+    const player = videojs('playloom-player', {
       playbackRates: [0.5, 1, 1.5, 2],
       controlBar: {
         pictureInPictureToggle: true,
