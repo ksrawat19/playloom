@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlayLoom</title>
+  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; text-align: center; }
+    .video-js { max-width: 100%; margin: 0 auto; }
+    .error { color: red; font-size: 18px; margin-top: 20px; }
+    .buffering { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.7); color: white; padding: 10px; border-radius: 5px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>VidVibe Video Player</h1>
+  <div id="player-container"></div>
+  <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+  <script src="https://unpkg.com/videojs-contrib-hls@5.15.0/dist/videojs-contrib-hls.min.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const videoUrl = params.get('url');
+    const token = params.get('token');
+    const SECRET_KEY = 'mysecret123'; // Match bot and proxy
+
+    // Optional password prompt
+    const password = prompt('Enter player password (if any):');
+    if (password && password !== 'yourpassword123') { // Set password in Vercel or here
+      document.getElementById('player-container').innerHTML = '<p class="error">Invalid password.</p>';
+      return;
+    }
+
+    if (!videoUrl || !token) {
+      document.getElementById('player-container').innerHTML = '<p class="error">Invalid video link or token.</p>';
+      return;
+    }
+
+    // Standardize token validation (match bot/proxy)
+    const expectedToken = new TextEncoder().encode(videoUrl + SECRET_KEY).reduce((a, b) => a + b).toString(16);
+    if (token !== expectedToken) {
+      document.getElementById('player-container').innerHTML = '<p class="error">Unauthorized access.</p>';
+      return;
+    }
+
+    // Create Video.js player
+    const playerDiv = document.createElement('video');
+    playerDiv.id = 'vid-vibe-player';
+    playerDiv.className = 'video-js';
+    playerDiv.setAttribute('controls', '');
+    playerDiv.setAttribute('preload', 'auto');
+    playerDiv.setAttribute('data-setup', '{"fluid": true, "bigPlayButton": true}');
+    playerDiv.innerHTML = `<source src="${videoUrl}" type="${videoUrl.endsWith('.m3u8') ? 'application/x-mpegURL' : 'video/mp4'}">`;
+    document.getElementById('player-container').appendChild(playerDiv);
+
+    const player = videojs('vid-vibe-player', {
+      playbackRates: [0.5, 1, 1.5, 2],
+      controlBar: {
+        pictureInPictureToggle: true,
+        skipButtons: { forward: 10, backward: 10 } // Add skip buttons
+      },
+      html5: { nativeTextTracks: false }
+    });
+
+    // Buffering warning
+    const warning = document.createElement('p');
+    warning.innerText = 'Buffering... Check your internet.';
+    warning.className = 'buffering';
+    warning.style.display = 'none';
+    document.getElementById('player-container').appendChild(warning);
+    player.on('waiting', () => (warning.style.display = 'block'));
+    player.on('playing', () => (warning.style.display = 'none'));
+  </script>
+</body>
+</html>
