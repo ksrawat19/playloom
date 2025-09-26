@@ -1,68 +1,104 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PlayLoom</title>
   <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; text-align: center; }
-    .video-js { max-width: 100%; margin: 0 auto; }
-    .error { color: red; font-size: 18px; margin-top: 20px; }
-    .buffering { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.7); color: white; padding: 10px; border-radius: 5px; display: none; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      margin-bottom: 30px;
+      font-size: 2em;
+      color: #ff4c4c;
+    }
+    #player-container {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      min-height: 300px;
+    }
+    .error {
+      color: #ff4c4c;
+      font-size: 18px;
+      margin-top: 20px;
+    }
+    .buffering {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 16px;
+      display: none;
+      z-index: 10;
+    }
   </style>
 </head>
 <body>
-  <h1>PlayLoom-V2</h1>
+  <h1>PlayLoom</h1>
   <div id="player-container"></div>
+
   <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
-  <script src="https://unpkg.com/videojs-contrib-hls@5.15.0/dist/videojs-contrib-hls.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const videoUrl = params.get('url');
-    const token = params.get('token');
-    const SECRET_KEY = 'mysecret123'; // Match bot
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const videoUrl = params.get("url");
+      const token = params.get("token");
+      const SECRET_KEY = "mysecret123"; // Must match bot
 
-    if (!videoUrl || !token) {
-      document.getElementById('player-container').innerHTML = '<p class="error">Invalid video link or token.</p>';
-      return;
-    }
+      const container = document.getElementById("player-container");
 
-    // Validate token with CryptoJS MD5
-    const expectedToken = CryptoJS.MD5(videoUrl + SECRET_KEY).toString();
-    if (token !== expectedToken) {
-      document.getElementById('player-container').innerHTML = '<p class="error">Unauthorized access.</p>';
-      return;
-    }
+      if (!videoUrl || !token) {
+        container.innerHTML = '<p class="error">❌ Missing video URL or token.</p>';
+        return;
+      }
 
-    // Create Video.js player
-    const playerDiv = document.createElement('video');
-    playerDiv.id = 'playloom-player';
-    playerDiv.className = 'video-js';
-    playerDiv.setAttribute('controls', '');
-    playerDiv.setAttribute('preload', 'auto');
-    playerDiv.setAttribute('data-setup', '{"fluid": true, "bigPlayButton": true}');
-    playerDiv.innerHTML = `<source src="${videoUrl}" type="${videoUrl.endsWith('.m3u8') ? 'application/x-mpegURL' : 'video/mp4'}">`;
-    document.getElementById('player-container').appendChild(playerDiv);
+      const expectedToken = CryptoJS.MD5(videoUrl + SECRET_KEY).toString();
+      if (token !== expectedToken) {
+        container.innerHTML = '<p class="error">🔒 Invalid token. Access denied.</p>';
+        return;
+      }
 
-    const player = videojs('playloom-player', {
-      playbackRates: [0.5, 1, 1.5, 2],
-      controlBar: {
-        pictureInPictureToggle: true,
-        skipButtons: { forward: 10, backward: 10 }  // if not work will have to wrie logic myself
-      },
-      html5: { nativeTextTracks: false }
-    });
+      const videoType = videoUrl.endsWith(".m3u8") ? "application/x-mpegURL" : "video/mp4";
 
-    // Buffering warning
-    const warning = document.createElement('p');
-    warning.innerText = 'Buffering... Check your internet.';
-    warning.className = 'buffering';
-    warning.style.display = 'none';
-    document.getElementById('player-container').appendChild(warning);
-    player.on('waiting', () => (warning.style.display = 'block'));
-    player.on('playing', () => (warning.style.display = 'none'));
+      const videoElement = document.createElement("video");
+      videoElement.className = "video-js vjs-default-skin";
+      videoElement.setAttribute("controls", "");
+      videoElement.setAttribute("preload", "auto");
+      videoElement.setAttribute("data-setup", '{"fluid": true}');
+      videoElement.innerHTML = `<source src="${videoUrl}" type="${videoType}" />`;
+      container.appendChild(videoElement);
+
+      const player = videojs(videoElement, {
+        playbackRates: [0.5, 1, 1.5, 2],
+        controlBar: {
+          pictureInPictureToggle: true
+        },
+        html5: {
+          nativeTextTracks: false
+        }
+      });
+
+      const bufferingOverlay = document.createElement("div");
+      bufferingOverlay.className = "buffering";
+      bufferingOverlay.innerText = "⏳ Buffering... Please wait.";
+      container.appendChild(bufferingOverlay);
+
+      player.on("waiting", () => (bufferingOverlay.style.display = "block"));
+      player.on("playing", () => (bufferingOverlay.style.display = "none"));
+    })();
   </script>
 </body>
 </html>
