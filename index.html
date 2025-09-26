@@ -13,7 +13,7 @@
   </style>
 </head>
 <body>
-  <h1>PlayLoom</h1>
+  <h1>PlayLoom-V2</h1>
   <div id="player-container"></div>
   <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
   <script src="https://unpkg.com/videojs-contrib-hls@5.15.0/dist/videojs-contrib-hls.min.js"></script>
@@ -22,7 +22,7 @@
     const params = new URLSearchParams(window.location.search);
     const videoUrl = params.get('url');
     const token = params.get('token');
-    const SECRET_KEY = 'mysecret123'; // Match bot and proxy
+    const SECRET_KEY = 'mysecret123'; // Match bot
 
     if (!videoUrl || !token) {
       document.getElementById('player-container').innerHTML = '<p class="error">Invalid video link or token.</p>';
@@ -50,7 +50,7 @@
       playbackRates: [0.5, 1, 1.5, 2],
       controlBar: {
         pictureInPictureToggle: true,
-        skipButtons: { forward: 10, backward: 10 } // Add skip buttons
+        skipButtons: { forward: 10, backward: 10 }  // if not work will have to wrie logic myself
       },
       html5: { nativeTextTracks: false }
     });
